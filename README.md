@@ -2,7 +2,7 @@
 
 Evidence-first attack surface intelligence with dependency blast-radius risk ranking (AUreka, problem statement P4).
 
-**Try it in 30 seconds, no install:** https://rohan-bhutani.github.io/trustsurface/ (recorded run on a fictional lab estate; read-only).
+**Try it in 30 seconds, no install:** https://trustsurface-six.vercel.app (mirror: https://rohan-bhutani.github.io/trustsurface/; recorded run on a fictional lab estate; read-only).
 
 **Principle: no evidence, no finding.** Every asset, technology, API, CVE and third party links to stored evidence rows, and
 the AI judge may only reason over numbered evidence and must cite it.
