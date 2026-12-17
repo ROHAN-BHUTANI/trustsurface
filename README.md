@@ -32,7 +32,10 @@ Then use **Run scan**, **Lab: simulate change**, **Run scan** to watch change de
 
 Static demo rebuild: `python scripts/export_static.py` then `cd web; $env:VITE_STATIC='true'; npm run build:demo` (output in `docs/`).
 
-Tests (17): `python -m pytest -q tests`. Evaluation (needs the lab server): `python eval/run_eval.py` -> `eval/RESULTS.md`.
+Tests (19): `python -m pytest -q tests`. Evaluation (needs the lab server): `python eval/run_eval.py` -> `eval/RESULTS.md`.
+
+## Hard cases (what it gets wrong)
+Six adversarial cases were planted with expected outcomes fixed first (`eval/RESULTS.md`, `eval/HARD_BASELINE.md`). First run: 5 of 6 failed. Fixes were then designed from those failures (corroborated registrant claims, nameserver signal, unresolved-name gate, coverage-gap finding), so 3 now pass on the same cases they were tuned on. 3 still fail by design limits: a version-hiding banner (now flagged as a coverage gap, still not detected), a misleading hostname (environment misclassified), and a Debian-backport banner that the AI judge falsely confirms on 2 of 8 held-out candidates (held-out precision 0.667, recall 1.0). Judge prompt v2 probably over-corrected v1.
 
 ## Honest limits
 - The estate is a synthetic, fictional lab (`.example` domains). Metrics measure the pipeline against planted truth, not field accuracy. No real organisation was scanned.

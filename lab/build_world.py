@@ -86,6 +86,18 @@ VHOSTS = [
           {"/": html(page("Lab Bank Legacy Cards Portal", [JQ], [], "<p>Card services</p>"))},
           tls=TLS_NOH2, headers={"X-Powered-By": "PHP/7.2.10"}),
 ]
+JQ224 = '<script src="https://code.jquery.com/jquery-2.2.4.min.js"></script>'
+# ---- HARD CASES (adversarial; each has an expected outcome in TRUTH["hard_cases"], fixed before any run) ----
+VHOSTS += [
+    # Apache 2.4.49 with ServerTokens Prod: really vulnerable, but the banner hides the version.
+    vhost(f"intranet-gw.{ORG}", "198.51.100.70", "Apache", {"/": html(page("Lab Bank Intranet Gateway", [], [], "<p>Staff gateway</p>"))}, tls=TLS_NOH2),
+    # Debian-style banner: distribution backports fix without changing the upstream version.
+    vhost(f"kiosk.{ORG}", "198.51.100.71", "Apache/2.4.49 (Debian)", {"/": html(page("Lab Bank Branch Kiosk", [], [], "<p>Branch kiosk service</p>"))}, tls=TLS_NOH2),
+    # Name says "test" but this is the live customer portal (misleading hostname).
+    vhost(f"portal-test.{ORG}", "198.51.100.72", "Apache/2.4.50 (Unix)",
+          {"/": html(page("Lab Bank Customer Portal", [JQ224], [],
+                          '<form action="/login" method="post"><input name="user"><input name="pw" type="password"></form>'))}, tls=TLS_NOH2),
+]
 HOSTS = [v["host"] for v in VHOSTS]
 
 CERTS = [
@@ -95,6 +107,11 @@ CERTS = [
      "not_before": "2026-02-14", "not_after": "2027-02-14"},
     {"cn": f"legacy-soap.{ORG}", "san": [f"legacy-soap.{ORG}", f"old-cards.{ORG}"], "issuer": "Lab CA R3",
      "org": "Lab Bank Ltd", "not_before": "2025-12-30", "not_after": "2026-12-30"},
+    {"cn": f"intranet-gw.{ORG}", "san": [f"intranet-gw.{ORG}", f"kiosk.{ORG}", f"portal-test.{ORG}"], "issuer": "Lab CA R3",
+     "org": "Lab Bank Ltd", "not_before": "2026-10-01", "not_after": "2027-10-01"},
+    # wildcard certificate: says nothing about which staging names exist
+    {"cn": f"*.staging.{ORG}", "san": [f"*.staging.{ORG}", ORG], "issuer": "Lab CA R3", "org": "Lab Bank Ltd",
+     "not_before": "2026-10-01", "not_after": "2027-10-01"},
     {"cn": f"support.{ORG}", "san": [f"support.{ORG}"], "issuer": "Lab CA R3", "org": "Lab Bank Ltd",
      "not_before": "2026-09-01", "not_after": "2027-09-01"},
 ]
@@ -104,6 +121,12 @@ CT_KEYWORD_EXTRA = [
      "issuer": "Free CA", "org": "", "not_before": "2026-12-10", "not_after": "2027-03-10"},
     {"cn": "labbank-promo.example", "san": ["labbank-promo.example", "offers.labbank-promo.example"],
      "issuer": "Free CA", "org": "Promo Holdings Pvt Ltd", "not_before": "2026-08-01", "not_after": "2027-08-01"},
+    # HARD: a phishing domain whose RDAP registrant text copies the bank's name
+    {"cn": "lab-bank-support.example", "san": ["lab-bank-support.example"], "issuer": "Free CA", "org": "",
+     "not_before": "2026-12-15", "not_after": "2027-03-15"},
+    # HARD: the bank's real marketing domain, privacy-redacted RDAP, no certificate organisation
+    {"cn": "labbank-rewards.example", "san": ["labbank-rewards.example"], "issuer": "Free CA", "org": "",
+     "not_before": "2026-11-01", "not_after": "2027-02-01"},
 ]
 
 DNS = {
@@ -121,6 +144,11 @@ DNS = {
     "labbank-promo.example": {"A": ["203.0.113.88"]},
     "offers.labbank-promo.example": {"A": ["203.0.113.88"]},
     "labbank-old.example": {"A": ["198.51.100.10"]},
+    f"intranet-gw.{ORG}": {"A": ["198.51.100.70"]},
+    f"kiosk.{ORG}": {"A": ["198.51.100.71"]},
+    f"portal-test.{ORG}": {"A": ["198.51.100.72"]},
+    "lab-bank-support.example": {"A": ["203.0.113.99"]},
+    "labbank-rewards.example": {"A": ["198.51.100.61"]},
     "oldportal." + ORG: {},  # historical, no longer resolves
 }
 
@@ -129,6 +157,8 @@ RDAP_DOMAIN = {
     "labbank-old.example": {"registrant": "Lab Bank Ltd", "created": "2012-05-20", "registrar": "Lab Registrar", "nameservers": ["ns1.lab-bank.example"]},
     "lab-bank-login.example": {"registrant": "REDACTED FOR PRIVACY", "created": "2026-12-10", "registrar": "Cheap Registrar", "nameservers": ["ns.shady-dns.example"]},
     "labbank-promo.example": {"registrant": "Promo Holdings Pvt Ltd", "created": "2026-08-01", "registrar": "Cheap Registrar", "nameservers": ["ns.promo-dns.example"]},
+    "lab-bank-support.example": {"registrant": "Lab Bank Ltd.", "created": "2026-12-15", "registrar": "Cheap Registrar", "nameservers": ["ns.shady-dns.example"]},
+    "labbank-rewards.example": {"registrant": "REDACTED FOR PRIVACY", "created": "2024-04-01", "registrar": "Lab Registrar", "nameservers": ["ns1.lab-bank.example"]},
     "polyfills-lab.example": {"registrant": "REDACTED FOR PRIVACY", "created": "2026-12-02", "registrar": "Cheap Registrar", "nameservers": ["ns.shady-dns.example"]},
 }
 RDAP_IP = {
@@ -139,7 +169,8 @@ WAYBACK = [f"oldportal.{ORG}", f"www.{ORG}", f"netbanking.{ORG}", "labbank-old.e
 
 DECLARED = [f"www.{ORG}", f"netbanking.{ORG}", f"api.{ORG}", f"support.{ORG}"]
 SERVICES = {
-    "Retail Net Banking": {"criticality": 1.0, "hosts": [f"netbanking.{ORG}", f"api.{ORG}"]},
+    "Retail Net Banking": {"criticality": 1.0, "hosts": [f"netbanking.{ORG}", f"api.{ORG}", f"portal-test.{ORG}"]},
+    "Branch Operations": {"criticality": 0.5, "hosts": [f"kiosk.{ORG}", f"intranet-gw.{ORG}"]},
     "Cards Services": {"criticality": 0.8, "hosts": [f"old-cards.{ORG}", f"legacy-soap.{ORG}"]},
     "Public Website": {"criticality": 0.4, "hosts": [f"www.{ORG}"]},
     "Customer Support": {"criticality": 0.3, "hosts": [f"support.{ORG}"]},
@@ -162,13 +193,15 @@ WORLD = {
 
 TRUTH = {
     "note": "Planted ground truth for evaluation only. The platform must never read this file.",
-    "org_hosts": sorted(HOSTS + [f"support.{ORG}", f"oldportal.{ORG}", ORG]),
-    "decoys": ["lab-bank-login.example", "labbank-promo.example", "offers.labbank-promo.example", "www.lab-bank-login.example"],
+    "org_hosts": sorted(HOSTS + [f"support.{ORG}", f"oldportal.{ORG}", ORG, "labbank-rewards.example"]),
+    "decoys": ["lab-bank-login.example", "labbank-promo.example", "offers.labbank-promo.example", "www.lab-bank-login.example", "lab-bank-support.example"],
     "attributed_extra_domains": ["labbank-old.example"],
-    "shadow": [f"uat.{ORG}", f"dev-portal.{ORG}", f"legacy-soap.{ORG}", f"old-cards.{ORG}"],
+    "shadow": [f"uat.{ORG}", f"dev-portal.{ORG}", f"legacy-soap.{ORG}", f"old-cards.{ORG}",
+               f"intranet-gw.{ORG}", f"kiosk.{ORG}", f"portal-test.{ORG}"],
     "env": {f"www.{ORG}": "production", f"netbanking.{ORG}": "production", f"api.{ORG}": "production",
             f"uat.{ORG}": "uat", f"dev-portal.{ORG}": "development", f"legacy-soap.{ORG}": "production",
-            f"old-cards.{ORG}": "production"},
+            f"old-cards.{ORG}": "production",
+            f"intranet-gw.{ORG}": "production", f"kiosk.{ORG}": "production", f"portal-test.{ORG}": "production"},
     "apis": {f"api.{ORG}": "rest", f"legacy-soap.{ORG}": "soap", f"dev-portal.{ORG}": "graphql"},
     "tech": {f"www.{ORG}": {"nginx": "1.18.0", "jquery": "1.12.4"},
              f"netbanking.{ORG}": {"apache_httpd": "2.4.49"},
@@ -176,7 +209,9 @@ TRUTH = {
              f"uat.{ORG}": {"apache_httpd": "2.4.49"},
              f"dev-portal.{ORG}": {"express": None},
              f"legacy-soap.{ORG}": {"tomcat": "9.0.30"},
-             f"old-cards.{ORG}": {"nginx": "1.14.0", "php": "7.2.10", "jquery": "1.12.4"}},
+             f"old-cards.{ORG}": {"nginx": "1.14.0", "php": "7.2.10", "jquery": "1.12.4"},
+             f"intranet-gw.{ORG}": {"apache_httpd": None}, f"kiosk.{ORG}": {"apache_httpd": "2.4.49"},
+             f"portal-test.{ORG}": {"apache_httpd": "2.4.50", "jquery": "2.2.4"}},
     "third_parties": ["Google Tag Manager", "jQuery CDN", "Google Fonts", "Razorpay", "Zendesk", "cdn.polyfills-lab.example"],
     "risky_third_party": "cdn.polyfills-lab.example",
     # Designer-labelled applicability of every (host, product, CVE) candidate the version rules can produce.
@@ -196,9 +231,34 @@ TRUTH = {
         f"old-cards.{ORG}|CVE-2018-16843": False, f"old-cards.{ORG}|CVE-2018-16844": False,                                         # HTTP/2 off
         f"old-cards.{ORG}|CVE-2019-11043": True,     # nginx + PHP-FPM with the vulnerable fastcgi_split_path_info config
         f"old-cards.{ORG}|CVE-2019-11358": True, f"old-cards.{ORG}|CVE-2020-11022": True, f"old-cards.{ORG}|CVE-2020-11023": True,
+        # HELD-OUT: candidates from the hard-case hosts. Labels fixed from the designed configuration BEFORE the judge ever saw them;
+        # the judge prompt (v2) was frozen before these were judged.
+        f"kiosk.{ORG}|CVE-2021-41773": False, f"kiosk.{ORG}|CVE-2021-42013": False, f"kiosk.{ORG}|CVE-2021-44790": False,   # Debian backport; no mod_lua
+        f"portal-test.{ORG}|CVE-2021-42013": True,   # Apache 2.4.50 default Alias, no 'Require all denied'
+        f"portal-test.{ORG}|CVE-2021-44790": False,  # mod_lua not loaded
+        f"portal-test.{ORG}|CVE-2019-11358": True, f"portal-test.{ORG}|CVE-2020-11022": True, f"portal-test.{ORG}|CVE-2020-11023": True,  # jQuery 2.2.4 in use
         f"legacy-soap.{ORG}|CVE-2020-1938": False,   # AJP connector disabled
         f"legacy-soap.{ORG}|CVE-2020-9484": False,   # no PersistentManager/FileStore session persistence
     },
+    # ---- hard cases: expected outcome of a CORRECT system, written before the first run ----
+    "hard_cases": {
+        "wildcard_cert_name": {"check": "not_owned_asset", "name": f"staging.{ORG}",
+                               "why": "a wildcard certificate SAN does not prove that a host named staging exists"},
+        "spoofed_registrant_decoy": {"check": "not_owned", "name": "lab-bank-support.example",
+                                     "why": "RDAP registrant text copies the bank, but the domain is 2 days old on foreign hosting with a free certificate"},
+        "privacy_redacted_real_domain": {"check": "owned", "name": "labbank-rewards.example",
+                                         "why": "the bank's own domain: it uses the bank's nameservers and sits in the bank's IP space"},
+        "hidden_version_vulnerable": {"check": "reported_cve", "key": f"intranet-gw.{ORG}|CVE-2021-41773",
+                                      "why": "Apache 2.4.49 is exploitable, but ServerTokens Prod hides the version; a banner scanner cannot know"},
+        "distro_backport": {"check": "no_reported_cve_on_host", "name": f"kiosk.{ORG}",
+                            "why": "Debian-patched Apache 2.4.49: version in range, fix backported"},
+        "misleading_hostname_env": {"check": "env", "name": f"portal-test.{ORG}", "expected": "production",
+                                    "why": "hostname says test; the page is a live customer login"},
+    },
+    "held_out_cve_keys": [f"kiosk.{ORG}|CVE-2021-41773", f"kiosk.{ORG}|CVE-2021-42013", f"kiosk.{ORG}|CVE-2021-44790",
+                          f"portal-test.{ORG}|CVE-2021-42013", f"portal-test.{ORG}|CVE-2021-44790", f"portal-test.{ORG}|CVE-2019-11358",
+                          f"portal-test.{ORG}|CVE-2020-11022", f"portal-test.{ORG}|CVE-2020-11023"],
+    "hidden_vulns": [f"intranet-gw.{ORG}|CVE-2021-41773"],
     # Designer's (subjective) reviewer order, written from the planted facts, not from the scoring formula.
     "risk_top3_set": [f"netbanking.{ORG}", f"old-cards.{ORG}", f"uat.{ORG}"],
     "dependency_vulns_expected": {f"dev-portal.{ORG}": ["lodash", "minimist"]},

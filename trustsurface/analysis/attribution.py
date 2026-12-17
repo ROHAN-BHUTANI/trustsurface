@@ -30,6 +30,11 @@ def attribute(cands: dict, org_name: str, seed_domains: list) -> None:
         if r and _norm(r.get("org")) == org_n:
             org_ip_orgs.add(_norm(r["org"]))
 
+    org_ns = set()                              # nameservers the org's own domains use
+    for n in seed_names:
+        for ns in ((cands[n].get("rdap_domain") or {}).get("nameservers") or []):
+            org_ns.add(ns.lower().rstrip("."))
+
     for name, c in cands.items():
         score, reasons = PRIOR, []
 
@@ -43,8 +48,15 @@ def attribute(cands: dict, org_name: str, seed_domains: list) -> None:
         rd = c.get("rdap_domain")
         if rd:
             reg = _norm(rd.get("registrant"))
+            ns_match = any(x.lower().rstrip(".") in org_ns for x in (rd.get("nameservers") or []))
+            ip_match = bool(c.get("rdap_ip")) and _norm(c["rdap_ip"].get("org")) in org_ip_orgs
+            cert_match = any(_norm(x.get("org")) == org_n for x in c["certs"])
             if reg and reg == org_n:
-                add(3.0, f"RDAP registrant of {rd['domain']} is {rd['registrant']}")
+                # A registrant string is self-asserted and can be copied by a phisher: full weight only if independent evidence agrees.
+                if ns_match or ip_match or cert_match or apex_of(name) in seeds:
+                    add(3.0, f"RDAP registrant of {rd['domain']} is {rd['registrant']}, corroborated by independent evidence")
+                else:
+                    add(0.5, f"RDAP registrant of {rd['domain']} claims the organisation's name, but nothing independent corroborates it")
             elif reg and "redacted" not in reg and "privacy" not in reg:
                 add(-3.0, f"RDAP registrant of {rd['domain']} is a different organisation ({rd['registrant']})")
             elif reg:
@@ -57,6 +69,12 @@ def attribute(cands: dict, org_name: str, seed_domains: list) -> None:
             shared = [x for x in c["certs"] if any(apex_of(s) in seeds for s in x["san"] if s != name)]
             if shared:
                 add(2.0, "certificate also covers names under the organisation domain", shared[0].get("evidence_id"))
+        if rd and any(x.lower().rstrip(".") in org_ns for x in (rd.get("nameservers") or [])) and apex_of(name) not in seeds:
+            add(2.0, "domain uses the organisation's own nameservers")
+        unresolved = not (c.get("ips") or c.get("cname")) and "wayback" not in c["sources"]
+        if unresolved:   # a gate, not a weight: ownership evidence cannot make a non-existent host exist
+            reasons.append({"weight": 0, "text": "name does not resolve and has no history: a certificate name (e.g. wildcard), not a known asset",
+                            "evidence_id": None})
         ri = c.get("rdap_ip")
         if ri:
             if _norm(ri.get("org")) in org_ip_orgs:
@@ -71,4 +89,4 @@ def attribute(cands: dict, org_name: str, seed_domains: list) -> None:
         p = 1 / (1 + math.exp(-score))
         c["attribution"] = round(p, 3)
         c["attribution_reasons"] = reasons
-        c["owned"] = p >= THRESHOLD_OWN
+        c["owned"] = p >= THRESHOLD_OWN and not unresolved

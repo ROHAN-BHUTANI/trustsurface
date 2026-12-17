@@ -286,6 +286,16 @@ function Evaluation() {
       <div className="panel"><h2>CVE mapping ablation (lab estate, {c.candidates} candidates)</h2>
         <Table rows={rows} cols={[{ h: "Stage", f: (r) => r[0] }, { h: "TP", f: (r) => r[1].tp }, { h: "FP", f: (r) => r[1].fp }, { h: "FN", f: (r) => r[1].fn }, { h: "Precision", f: (r) => r[1].precision }, { h: "Recall", f: (r) => r[1].recall }, { h: "F1", f: (r) => r[1].f1 }, { h: "FP rate", f: (r) => r[1].false_positive_rate }]} />
         <p className="muted">Judge verdicts: {JSON.stringify(c.judge_verdicts)}. True positives lost to "uncertain": {c.judge_uncertain_true_positives_lost.length ? c.judge_uncertain_true_positives_lost.join(", ") : "none"}.</p></div>
+      {c.held_out && (
+        <div className="panel"><h2>Held-out judge test ({c.held_out.n} candidates, frozen prompt, labels fixed first)</h2>
+          <Table rows={[["Version match only", c.held_out.A_rules_only_version_match], ["+ evidence-bound judge", c.held_out.C_plus_ai_judge]]} cols={[{ h: "Stage", f: (r) => r[0] }, { h: "TP", f: (r) => r[1].tp }, { h: "FP", f: (r) => r[1].fp }, { h: "FN", f: (r) => r[1].fn }, { h: "Precision", f: (r) => r[1].precision }, { h: "Recall", f: (r) => r[1].recall }]} />
+          <p className="muted">The judge falsely confirms the Debian-banner host (backported fix). Prompt v2 probably over-corrected v1's all-uncertain failure. Reported, not tuned away.</p></div>
+      )}
+      {m.hard_cases && (
+        <div className="panel"><h2>Hard cases (adversarial, expected outcome fixed in advance)</h2>
+          <Table rows={Object.entries(m.hard_cases)} cols={[{ h: "Case", f: (r) => r[0].replace(/_/g, " ") }, { h: "Result", f: (r) => <Badge v={r[1].pass ? "low" : "critical"}>{r[1].pass ? "PASS" : "FAIL"}</Badge> }, { h: "Observed", f: (r) => r[1].observed }, { h: "Why hard", f: (r) => <span className="muted">{r[1].why}</span> }]} />
+          <p className="muted">Three of these passed only after fixes designed from the first-run failures (see eval/HARD_BASELINE.md), so that part is tuned on the same cases. The three failures are unresolved and shown as they are.</p></div>
+      )}
       <div className="panel"><h2>Other metrics</h2>
         <Table rows={simple} cols={[{ h: "Capability", f: (r) => r[0] }, { h: "Precision", f: (r) => r[1].precision }, { h: "Recall", f: (r) => r[1].recall }, { h: "TP/FP/FN", f: (r) => `${r[1].tp}/${r[1].fp}/${r[1].fn}` }]} />
         <ul>

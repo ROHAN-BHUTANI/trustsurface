@@ -3,11 +3,15 @@
  "org_hosts": [
   "api.lab-bank.example",
   "dev-portal.lab-bank.example",
+  "intranet-gw.lab-bank.example",
+  "kiosk.lab-bank.example",
   "lab-bank.example",
+  "labbank-rewards.example",
   "legacy-soap.lab-bank.example",
   "netbanking.lab-bank.example",
   "old-cards.lab-bank.example",
   "oldportal.lab-bank.example",
+  "portal-test.lab-bank.example",
   "support.lab-bank.example",
   "uat.lab-bank.example",
   "www.lab-bank.example"
@@ -16,7 +20,8 @@
   "lab-bank-login.example",
   "labbank-promo.example",
   "offers.labbank-promo.example",
-  "www.lab-bank-login.example"
+  "www.lab-bank-login.example",
+  "lab-bank-support.example"
  ],
  "attributed_extra_domains": [
   "labbank-old.example"
@@ -25,7 +30,10 @@
   "uat.lab-bank.example",
   "dev-portal.lab-bank.example",
   "legacy-soap.lab-bank.example",
-  "old-cards.lab-bank.example"
+  "old-cards.lab-bank.example",
+  "intranet-gw.lab-bank.example",
+  "kiosk.lab-bank.example",
+  "portal-test.lab-bank.example"
  ],
  "env": {
   "www.lab-bank.example": "production",
@@ -34,7 +42,10 @@
   "uat.lab-bank.example": "uat",
   "dev-portal.lab-bank.example": "development",
   "legacy-soap.lab-bank.example": "production",
-  "old-cards.lab-bank.example": "production"
+  "old-cards.lab-bank.example": "production",
+  "intranet-gw.lab-bank.example": "production",
+  "kiosk.lab-bank.example": "production",
+  "portal-test.lab-bank.example": "production"
  },
  "apis": {
   "api.lab-bank.example": "rest",
@@ -65,6 +76,16 @@
    "nginx": "1.14.0",
    "php": "7.2.10",
    "jquery": "1.12.4"
+  },
+  "intranet-gw.lab-bank.example": {
+   "apache_httpd": null
+  },
+  "kiosk.lab-bank.example": {
+   "apache_httpd": "2.4.49"
+  },
+  "portal-test.lab-bank.example": {
+   "apache_httpd": "2.4.50",
+   "jquery": "2.2.4"
   }
  },
  "third_parties": [
@@ -102,9 +123,63 @@
   "old-cards.lab-bank.example|CVE-2019-11358": true,
   "old-cards.lab-bank.example|CVE-2020-11022": true,
   "old-cards.lab-bank.example|CVE-2020-11023": true,
+  "kiosk.lab-bank.example|CVE-2021-41773": false,
+  "kiosk.lab-bank.example|CVE-2021-42013": false,
+  "kiosk.lab-bank.example|CVE-2021-44790": false,
+  "portal-test.lab-bank.example|CVE-2021-42013": true,
+  "portal-test.lab-bank.example|CVE-2021-44790": false,
+  "portal-test.lab-bank.example|CVE-2019-11358": true,
+  "portal-test.lab-bank.example|CVE-2020-11022": true,
+  "portal-test.lab-bank.example|CVE-2020-11023": true,
   "legacy-soap.lab-bank.example|CVE-2020-1938": false,
   "legacy-soap.lab-bank.example|CVE-2020-9484": false
  },
+ "hard_cases": {
+  "wildcard_cert_name": {
+   "check": "not_owned_asset",
+   "name": "staging.lab-bank.example",
+   "why": "a wildcard certificate SAN does not prove that a host named staging exists"
+  },
+  "spoofed_registrant_decoy": {
+   "check": "not_owned",
+   "name": "lab-bank-support.example",
+   "why": "RDAP registrant text copies the bank, but the domain is 2 days old on foreign hosting with a free certificate"
+  },
+  "privacy_redacted_real_domain": {
+   "check": "owned",
+   "name": "labbank-rewards.example",
+   "why": "the bank's own domain: it uses the bank's nameservers and sits in the bank's IP space"
+  },
+  "hidden_version_vulnerable": {
+   "check": "reported_cve",
+   "key": "intranet-gw.lab-bank.example|CVE-2021-41773",
+   "why": "Apache 2.4.49 is exploitable, but ServerTokens Prod hides the version; a banner scanner cannot know"
+  },
+  "distro_backport": {
+   "check": "no_reported_cve_on_host",
+   "name": "kiosk.lab-bank.example",
+   "why": "Debian-patched Apache 2.4.49: version in range, fix backported"
+  },
+  "misleading_hostname_env": {
+   "check": "env",
+   "name": "portal-test.lab-bank.example",
+   "expected": "production",
+   "why": "hostname says test; the page is a live customer login"
+  }
+ },
+ "held_out_cve_keys": [
+  "kiosk.lab-bank.example|CVE-2021-41773",
+  "kiosk.lab-bank.example|CVE-2021-42013",
+  "kiosk.lab-bank.example|CVE-2021-44790",
+  "portal-test.lab-bank.example|CVE-2021-42013",
+  "portal-test.lab-bank.example|CVE-2021-44790",
+  "portal-test.lab-bank.example|CVE-2019-11358",
+  "portal-test.lab-bank.example|CVE-2020-11022",
+  "portal-test.lab-bank.example|CVE-2020-11023"
+ ],
+ "hidden_vulns": [
+  "intranet-gw.lab-bank.example|CVE-2021-41773"
+ ],
  "risk_top3_set": [
   "netbanking.lab-bank.example",
   "old-cards.lab-bank.example",

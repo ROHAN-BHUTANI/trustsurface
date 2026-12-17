@@ -159,6 +159,14 @@ def run_scan(mode: str | None = None, scope_path=None, judge: Judge | None = Non
         asset = asset_rows[host]
         tls, tls_ev = tls_by_host.get(host, (None, None))
         for t in techs:
+            if not t["version"] and t["product"] in cvemap.CPE and asset.owned:
+                # Blind spot made visible: a vulnerable but version-hiding component must not look "clean".
+                s.add(Finding(scan_id=scan.id, asset=host, source="coverage", cve="TS-VERSION-HIDDEN", product=t["product"], version=None,
+                              title=f"{t['product']} detected but its version is not disclosed: CVEs cannot be assessed passively",
+                              status="uncertain", confidence=0.0, risk=0.0, risk_explanation="not scored: coverage gap",
+                              reasoning=["the server banner names the product but hides the version, so no version-range matching is possible",
+                                         "verify the real version with the owner; do not read the absence of CVE findings here as 'safe'"],
+                              evidence_ids=[t["evidence_id"]]))
             for cand in cvemap.candidates_for(t["product"], t["version"]):
                 en = cvemap.enrich(cand["cve"])
                 rec = cand["record"]

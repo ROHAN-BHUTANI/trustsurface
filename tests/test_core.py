@@ -73,3 +73,30 @@ def test_plan_greedy_picks_largest_removal_and_is_monotone():
     cum = [s["cumulative_removed"] for s in plan["steps"]]
     assert cum == sorted(cum) and abs(cum[-1] - total_points(fs)) < 0.2
     assert plan["steps"][-1]["residual_points"] < 0.2
+
+
+def _cand(name, **kw):
+    base = {"name": name, "sources": ["ct"], "ev": [], "certs": [], "dns": {}, "ips": [], "cname": [], "rdap_domain": None, "rdap_ip": None, "historical": False}
+    base.update(kw)
+    return base
+
+
+def test_unresolved_certificate_name_is_not_an_asset():
+    from trustsurface.analysis.attribution import attribute
+    c = {"lab.example": _cand("lab.example", ips=["198.51.100.1"], sources=["scope_seed"]), "staging.lab.example": _cand("staging.lab.example")}
+    attribute(c, "Lab Co", ["lab.example"])
+    assert c["lab.example"]["owned"] and not c["staging.lab.example"]["owned"]
+
+
+def test_copied_registrant_name_needs_corroboration():
+    from trustsurface.analysis.attribution import attribute
+    seed = _cand("lab.example", ips=["198.51.100.1"], sources=["scope_seed"],
+                 rdap_domain={"domain": "lab.example", "registrant": "Lab Co", "nameservers": ["ns1.lab.example"]},
+                 rdap_ip={"org": "Lab Co"})
+    fake = _cand("lab-co-pay.example", ips=["203.0.113.9"], rdap_domain={"domain": "lab-co-pay.example", "registrant": "Lab Co", "nameservers": ["ns.evil.example"]},
+                 rdap_ip={"org": "Somewhere Else"})
+    real = _cand("lab-co-pay2.example", ips=["198.51.100.9"], rdap_domain={"domain": "lab-co-pay2.example", "registrant": "REDACTED FOR PRIVACY", "nameservers": ["ns1.lab.example"]},
+                 rdap_ip={"org": "Lab Co"})
+    c = {"lab.example": seed, "lab-co-pay.example": fake, "lab-co-pay2.example": real}
+    attribute(c, "Lab Co", ["lab.example"])
+    assert not fake["owned"] and real["owned"]

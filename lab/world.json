@@ -55,6 +55,29 @@
     "not_after": "2026-12-30"
    },
    {
+    "cn": "intranet-gw.lab-bank.example",
+    "san": [
+     "intranet-gw.lab-bank.example",
+     "kiosk.lab-bank.example",
+     "portal-test.lab-bank.example"
+    ],
+    "issuer": "Lab CA R3",
+    "org": "Lab Bank Ltd",
+    "not_before": "2026-10-01",
+    "not_after": "2027-10-01"
+   },
+   {
+    "cn": "*.staging.lab-bank.example",
+    "san": [
+     "*.staging.lab-bank.example",
+     "lab-bank.example"
+    ],
+    "issuer": "Lab CA R3",
+    "org": "Lab Bank Ltd",
+    "not_before": "2026-10-01",
+    "not_after": "2027-10-01"
+   },
+   {
     "cn": "support.lab-bank.example",
     "san": [
      "support.lab-bank.example"
@@ -87,6 +110,26 @@
     "org": "Promo Holdings Pvt Ltd",
     "not_before": "2026-08-01",
     "not_after": "2027-08-01"
+   },
+   {
+    "cn": "lab-bank-support.example",
+    "san": [
+     "lab-bank-support.example"
+    ],
+    "issuer": "Free CA",
+    "org": "",
+    "not_before": "2026-12-15",
+    "not_after": "2027-03-15"
+   },
+   {
+    "cn": "labbank-rewards.example",
+    "san": [
+     "labbank-rewards.example"
+    ],
+    "issuer": "Free CA",
+    "org": "",
+    "not_before": "2026-11-01",
+    "not_after": "2027-02-01"
    }
   ]
  },
@@ -166,6 +209,31 @@
     "198.51.100.10"
    ]
   },
+  "intranet-gw.lab-bank.example": {
+   "A": [
+    "198.51.100.70"
+   ]
+  },
+  "kiosk.lab-bank.example": {
+   "A": [
+    "198.51.100.71"
+   ]
+  },
+  "portal-test.lab-bank.example": {
+   "A": [
+    "198.51.100.72"
+   ]
+  },
+  "lab-bank-support.example": {
+   "A": [
+    "203.0.113.99"
+   ]
+  },
+  "labbank-rewards.example": {
+   "A": [
+    "198.51.100.61"
+   ]
+  },
   "oldportal.lab-bank.example": {}
  },
  "rdap_domain": {
@@ -199,6 +267,22 @@
    "registrar": "Cheap Registrar",
    "nameservers": [
     "ns.promo-dns.example"
+   ]
+  },
+  "lab-bank-support.example": {
+   "registrant": "Lab Bank Ltd.",
+   "created": "2026-12-15",
+   "registrar": "Cheap Registrar",
+   "nameservers": [
+    "ns.shady-dns.example"
+   ]
+  },
+  "labbank-rewards.example": {
+   "registrant": "REDACTED FOR PRIVACY",
+   "created": "2024-04-01",
+   "registrar": "Lab Registrar",
+   "nameservers": [
+    "ns1.lab-bank.example"
    ]
   },
   "polyfills-lab.example": {
@@ -435,6 +519,81 @@
      "status": 200,
      "content_type": "text/html",
      "body": "<!doctype html><html><head><title>Lab Bank Legacy Cards Portal</title>\n<script src=\"https://code.jquery.com/jquery-1.12.4.min.js\"></script>\n</head><body>\n<h1>Lab Bank Legacy Cards Portal</h1>\n\n<p>Card services</p>\n</body></html>"
+    }
+   }
+  },
+  {
+   "host": "intranet-gw.lab-bank.example",
+   "ip": "198.51.100.70",
+   "asn": "AS64500",
+   "server": "Apache",
+   "headers": {},
+   "tls": {
+    "version": "TLSv1.2",
+    "alpn": [
+     "http/1.1"
+    ],
+    "issuer": "Lab CA R3",
+    "not_after": "2027-02-14"
+   },
+   "ports": [
+    443
+   ],
+   "routes": {
+    "/": {
+     "status": 200,
+     "content_type": "text/html",
+     "body": "<!doctype html><html><head><title>Lab Bank Intranet Gateway</title>\n\n</head><body>\n<h1>Lab Bank Intranet Gateway</h1>\n\n<p>Staff gateway</p>\n</body></html>"
+    }
+   }
+  },
+  {
+   "host": "kiosk.lab-bank.example",
+   "ip": "198.51.100.71",
+   "asn": "AS64500",
+   "server": "Apache/2.4.49 (Debian)",
+   "headers": {},
+   "tls": {
+    "version": "TLSv1.2",
+    "alpn": [
+     "http/1.1"
+    ],
+    "issuer": "Lab CA R3",
+    "not_after": "2027-02-14"
+   },
+   "ports": [
+    443
+   ],
+   "routes": {
+    "/": {
+     "status": 200,
+     "content_type": "text/html",
+     "body": "<!doctype html><html><head><title>Lab Bank Branch Kiosk</title>\n\n</head><body>\n<h1>Lab Bank Branch Kiosk</h1>\n\n<p>Branch kiosk service</p>\n</body></html>"
+    }
+   }
+  },
+  {
+   "host": "portal-test.lab-bank.example",
+   "ip": "198.51.100.72",
+   "asn": "AS64500",
+   "server": "Apache/2.4.50 (Unix)",
+   "headers": {},
+   "tls": {
+    "version": "TLSv1.2",
+    "alpn": [
+     "http/1.1"
+    ],
+    "issuer": "Lab CA R3",
+    "not_after": "2027-02-14"
+   },
+   "ports": [
+    443
+   ],
+   "routes": {
+    "/": {
+     "status": 200,
+     "content_type": "text/html",
+     "body": "<!doctype html><html><head><title>Lab Bank Customer Portal</title>\n<script src=\"https://code.jquery.com/jquery-2.2.4.min.js\"></script>\n</head><body>\n<h1>Lab Bank Customer Portal</h1>\n\n<form action=\"/login\" method=\"post\"><input name=\"user\"><input name=\"pw\" type=\"password\"></form>\n</body></html>"
     }
    }
   }

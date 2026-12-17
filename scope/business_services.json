@@ -3,7 +3,15 @@
   "criticality": 1.0,
   "hosts": [
    "netbanking.lab-bank.example",
-   "api.lab-bank.example"
+   "api.lab-bank.example",
+   "portal-test.lab-bank.example"
+  ]
+ },
+ "Branch Operations": {
+  "criticality": 0.5,
+  "hosts": [
+   "kiosk.lab-bank.example",
+   "intranet-gw.lab-bank.example"
   ]
  },
  "Cards Services": {

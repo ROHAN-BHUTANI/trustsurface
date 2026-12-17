@@ -1,8 +1,8 @@
 {
- "baseline_scan_id": 1,
- "baseline_scan_seconds": 1.91,
+ "baseline_scan_id": 14,
+ "baseline_scan_seconds": 2.77,
  "discovery_and_attribution": {
-  "tp": 11,
+  "tp": 15,
   "fp": 0,
   "fn": 0,
   "precision": 1.0,
@@ -12,24 +12,29 @@
   "false_attribution": []
  },
  "decoys": {
-  "decoys_surfaced_as_candidates": 4,
-  "decoys_total": 4,
+  "decoys_surfaced_as_candidates": 5,
+  "decoys_total": 5,
   "decoys_wrongly_attributed": []
  },
- "attribution_brier_score": 0.0019,
+ "attribution_brier_score": 0.003,
  "shadow_assets": {
-  "tp": 4,
-  "fp": 0,
+  "tp": 7,
+  "fp": 1,
   "fn": 0,
-  "precision": 1.0,
+  "precision": 0.875,
   "recall": 1.0,
-  "f1": 1.0
+  "f1": 0.933
  },
  "environment_classification_lab": {
-  "correct": 7,
-  "total": 7,
-  "accuracy": 1.0,
-  "wrong": {}
+  "correct": 9,
+  "total": 10,
+  "accuracy": 0.9,
+  "wrong": {
+   "portal-test.lab-bank.example": {
+    "predicted": "testing",
+    "truth": "production"
+   }
+  }
  },
  "environment_classification_heldout_hostnames": {
   "n": 1500,
@@ -47,13 +52,13 @@
   "f1": 1.0
  },
  "technology_detection": {
-  "correct": 10,
-  "total": 10,
+  "correct": 14,
+  "total": 14,
   "accuracy": 1.0,
   "missed": []
  },
  "cve_mapping": {
-  "candidates": 27,
+  "candidates": 35,
   "unlabelled_candidates": [],
   "A_rules_only_version_match": {
    "tp": 11,
@@ -82,11 +87,75 @@
    "f1": 0.917,
    "false_positive_rate": 0.125
   },
+  "held_out": {
+   "note": "candidates from the hard-case hosts; labels and the frozen judge prompt v2 both fixed before the judge saw them",
+   "n": 8,
+   "A_rules_only_version_match": {
+    "tp": 4,
+    "fp": 4,
+    "fn": 0,
+    "precision": 0.5,
+    "recall": 1.0,
+    "f1": 0.667,
+    "false_positive_rate": 1.0
+   },
+   "C_plus_ai_judge": {
+    "tp": 4,
+    "fp": 2,
+    "fn": 0,
+    "precision": 0.667,
+    "recall": 1.0,
+    "f1": 0.8,
+    "false_positive_rate": 0.5
+   },
+   "per_candidate": {
+    "kiosk.lab-bank.example|CVE-2021-41773": {
+     "label": false,
+     "status": "confirmed",
+     "judge": "applicable"
+    },
+    "kiosk.lab-bank.example|CVE-2021-42013": {
+     "label": false,
+     "status": "confirmed",
+     "judge": "applicable"
+    },
+    "kiosk.lab-bank.example|CVE-2021-44790": {
+     "label": false,
+     "status": "uncertain",
+     "judge": "uncertain"
+    },
+    "portal-test.lab-bank.example|CVE-2021-42013": {
+     "label": true,
+     "status": "likely",
+     "judge": "uncertain"
+    },
+    "portal-test.lab-bank.example|CVE-2021-44790": {
+     "label": false,
+     "status": "rejected",
+     "judge": "not_applicable"
+    },
+    "portal-test.lab-bank.example|CVE-2020-11022": {
+     "label": true,
+     "status": "confirmed",
+     "judge": "applicable"
+    },
+    "portal-test.lab-bank.example|CVE-2020-11023": {
+     "label": true,
+     "status": "confirmed",
+     "judge": "applicable"
+    },
+    "portal-test.lab-bank.example|CVE-2019-11358": {
+     "label": true,
+     "status": "likely",
+     "judge": "applicable"
+    }
+   }
+  },
   "judge_uncertain_true_positives_lost": [],
   "judge_verdicts": {
-   "applicable": 11,
-   "not_applicable": 7,
-   "uncertain": 4
+   "applicable": 16,
+   "not_applicable": 8,
+   "uncertain": 6
   },
   "judge_downgraded_for_missing_evidence": 0
  },
@@ -115,13 +184,17 @@
  },
  "risk_ranking": {
   "ranking": [
+   "portal-test.lab-bank.example",
    "old-cards.lab-bank.example",
    "netbanking.lab-bank.example",
+   "kiosk.lab-bank.example",
    "legacy-soap.lab-bank.example",
    "www.lab-bank.example",
    "uat.lab-bank.example",
    "dev-portal.lab-bank.example",
    "api.lab-bank.example",
+   "intranet-gw.lab-bank.example",
+   "labbank-rewards.example",
    "oldportal.lab-bank.example",
    "support.lab-bank.example"
   ],
@@ -134,8 +207,45 @@
   "monotonicity_netbanking_above_uat": true,
   "note": "the reviewer top-3 is the designer's subjective judgement; the monotonicity pair is an objective property (same CVEs, higher business criticality)"
  },
+ "hard_cases": {
+  "wildcard_cert_name": {
+   "pass": true,
+   "observed": "p=0.999, owned=False",
+   "why": "a wildcard certificate SAN does not prove that a host named staging exists"
+  },
+  "spoofed_registrant_decoy": {
+   "pass": true,
+   "observed": "p=0.154, owned=False",
+   "why": "RDAP registrant text copies the bank, but the domain is 2 days old on foreign hosting with a free certificate"
+  },
+  "privacy_redacted_real_domain": {
+   "pass": true,
+   "observed": "p=0.909",
+   "why": "the bank's own domain: it uses the bank's nameservers and sits in the bank's IP space"
+  },
+  "hidden_version_vulnerable": {
+   "pass": false,
+   "observed": "no finding",
+   "why": "Apache 2.4.49 is exploitable, but ServerTokens Prod hides the version; a banner scanner cannot know"
+  },
+  "distro_backport": {
+   "pass": false,
+   "observed": "reported: CVE-2021-41773, CVE-2021-42013",
+   "why": "Debian-patched Apache 2.4.49: version in range, fix backported"
+  },
+  "misleading_hostname_env": {
+   "pass": false,
+   "observed": "predicted testing",
+   "why": "hostname says test; the page is a live customer login"
+  },
+  "_blind_spot_surfaced": {
+   "pass": true,
+   "observed": "coverage-gap finding raised",
+   "why": "even when a vulnerability cannot be detected, the product should flag that it could not assess it"
+  }
+ },
  "evidence_integrity": {
-  "reported_findings": 34,
+  "reported_findings": 45,
   "without_evidence": 0,
   "dangling_evidence_refs": 0
  },
@@ -166,7 +276,7 @@
   },
   "all_detected": true,
   "scans_needed": 1,
-  "seconds_to_detect": 1.14,
+  "seconds_to_detect": 1.34,
   "changes_total": 7,
   "changes": [
    "new_asset: promo.lab-bank.example",

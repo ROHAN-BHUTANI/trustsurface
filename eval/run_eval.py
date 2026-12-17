@@ -78,11 +78,14 @@ def evaluate(s, sid):
     labels = TRUTH["cve_labels"]
     unlabelled = [f"{f.asset}|{f.cve}" for f in finds if f"{f.asset}|{f.cve}" not in labels]
 
-    def score(pred):
+    held_keys = set(TRUTH.get("held_out_cve_keys", []))
+    core_keys = set(labels) - held_keys
+
+    def score(pred, subset=None):
         tp = fp = fn = tn = 0
         for f in finds:
             k = f"{f.asset}|{f.cve}"
-            if k not in labels:
+            if k not in labels or (subset is not None and k not in subset):
                 continue
             truth, rep = labels[k], pred(f)
             tp += truth and rep
@@ -94,9 +97,17 @@ def evaluate(s, sid):
         return r
     out["cve_mapping"] = {
         "candidates": len(finds), "unlabelled_candidates": unlabelled,
-        "A_rules_only_version_match": score(lambda f: True),
-        "B_plus_prerequisite_rules": score(lambda f: f.rules_status == "matched"),
-        "C_plus_ai_judge": score(lambda f: f.status in ("confirmed", "likely")),
+        "A_rules_only_version_match": score(lambda f: True, core_keys),
+        "B_plus_prerequisite_rules": score(lambda f: f.rules_status == "matched", core_keys),
+        "C_plus_ai_judge": score(lambda f: f.status in ("confirmed", "likely"), core_keys),
+        "held_out": {
+            "note": "candidates from the hard-case hosts; labels and the frozen judge prompt v2 both fixed before the judge saw them",
+            "n": len(held_keys),
+            "A_rules_only_version_match": score(lambda f: True, held_keys),
+            "C_plus_ai_judge": score(lambda f: f.status in ("confirmed", "likely"), held_keys),
+            "per_candidate": {f"{f.asset}|{f.cve}": {"label": labels.get(f"{f.asset}|{f.cve}"), "status": f.status,
+                                                      "judge": (f.judge or {}).get("verdict")} for f in finds if f"{f.asset}|{f.cve}" in held_keys},
+        },
         "judge_uncertain_true_positives_lost": sorted(f"{f.asset}|{f.cve}" for f in finds if labels.get(f"{f.asset}|{f.cve}") and f.status == "uncertain"),
         "judge_verdicts": {v: sum(1 for f in finds if f.judge and f.judge.get("verdict") == v) for v in ("applicable", "not_applicable", "uncertain")},
         "judge_downgraded_for_missing_evidence": sum(1 for f in finds if f.judge and f.judge.get("downgraded")),
@@ -120,6 +131,33 @@ def evaluate(s, sid):
     out["risk_ranking"] = {"ranking": ranked, "top3_overlap_with_reviewer": len(top3 & set(TRUTH["risk_top3_set"])), "top3_expected": TRUTH["risk_top3_set"],
                            "monotonicity_netbanking_above_uat": ranked.index(f"netbanking.lab-bank.example") < ranked.index("uat.lab-bank.example"),
                            "note": "the reviewer top-3 is the designer's subjective judgement; the monotonicity pair is an objective property (same CVEs, higher business criticality)"}
+
+    hc = {}
+    amap = {a.name: a for a in assets}
+    allf = list(s.scalars(select(Finding).where(Finding.scan_id == sid)))
+    live = lambda f: f.status in ("confirmed", "likely")
+    for name, c in TRUTH.get("hard_cases", {}).items():
+        k = c["check"]
+        if k in ("not_owned_asset", "not_owned"):
+            ok = not (c["name"] in amap and amap[c["name"]].owned)
+            seen = f"p={amap[c['name']].attribution}, owned={amap[c['name']].owned}" if c["name"] in amap else "not a candidate"
+        elif k == "owned":
+            ok = c["name"] in amap and amap[c["name"]].owned
+            seen = f"p={amap[c['name']].attribution}" if c["name"] in amap else "missing"
+        elif k == "reported_cve":
+            ok = any(f"{f.asset}|{f.cve}" == c["key"] and live(f) for f in allf)
+            seen = "reported" if ok else "no finding"
+        elif k == "no_reported_cve_on_host":
+            bad = [f.cve for f in allf if f.asset == c["name"] and f.source == "cve" and live(f)]
+            ok, seen = not bad, ("reported: " + ", ".join(bad)) if bad else "none reported"
+        elif k == "env":
+            ok = amap[c["name"]].env == c["expected"]
+            seen = f"predicted {amap[c['name']].env}"
+        hc[name] = {"pass": bool(ok), "observed": seen, "why": c["why"]}
+    gap = [f for f in allf if f.source == "coverage" and f.asset.startswith("intranet-gw")]
+    hc["_blind_spot_surfaced"] = {"pass": bool(gap), "observed": "coverage-gap finding raised" if gap else "silent",
+                                  "why": "even when a vulnerability cannot be detected, the product should flag that it could not assess it"}
+    out["hard_cases"] = hc
 
     ev_ids = {e for (e,) in s.execute(select(Evidence.id))}
     reported = [f for f in s.scalars(select(Finding).where(Finding.scan_id == sid)) if f.status in ("confirmed", "likely")]
@@ -168,11 +206,31 @@ def write_md(r):
           "## CVE mapping ablation", "", "| Stage | TP | FP | FN | Precision | Recall | F1 | FP rate |", "|---|---|---|---|---|---|---|---|"]
     for n, m in rows:
         md.append(f"| {n} | {m['tp']} | {m['fp']} | {m['fn']} | {m['precision']} | {m['recall']} | {m['f1']} | {m['false_positive_rate']} |")
-    md += ["", f"Candidates: {c['candidates']}; unlabelled: {len(c['unlabelled_candidates'])}; judge verdicts: {c['judge_verdicts']}; true positives lost to 'uncertain': {c['judge_uncertain_true_positives_lost']}", "",
+    h = c["held_out"]
+    md += ["", f"### Held-out ({h['n']} candidates from the hard-case hosts; frozen judge prompt v2, labels fixed first)", "",
+           "| Stage | TP | FP | FN | Precision | Recall | F1 |", "|---|---|---|---|---|---|---|"]
+    for n, m in (("A. version match only", h["A_rules_only_version_match"]), ("C. + evidence-bound AI judge", h["C_plus_ai_judge"])):
+        md.append(f"| {n} | {m['tp']} | {m['fp']} | {m['fn']} | {m['precision']} | {m['recall']} | {m['f1']} |")
+    if h["C_plus_ai_judge"]["fp"]:
+        md += ["", "Reading: the judge's held-out false positives are on the Debian-banner host. Judge prompt v2 told the model not to answer 'uncertain' "
+               "merely because a backport is theoretically possible; that instruction, added to repair v1's all-uncertain failure, probably over-corrected."]
+    md += ["", "Per candidate: " + "; ".join(f"{k.split('.')[0]}|{k.split('|')[1]} label={v['label']} judge={v['judge']} status={v['status']}" for k, v in h["per_candidate"].items()),
+           "", "## Hard cases (planted adversarial situations, expected outcome fixed in advance)", "",
+           "| Case | Result | Observed | Why it is hard |", "|---|---|---|---|"]
+    for k, v in r["hard_cases"].items():
+        md.append(f"| {k} | {'PASS' if v['pass'] else 'FAIL'} | {v['observed']} | {v['why']} |")
+    md += ["", "Fixes made after the first run (see `eval/HARD_BASELINE.md`): nameserver corroboration and a corroboration rule for registrant claims "
+           "in attribution; unresolved certificate names gated out of assets; a coverage-gap finding for version-hiding banners. "
+           "These were designed after seeing the failures, so the pass/fail above is tuned on the same cases and is not an independent test. "
+           "The held-out judge result is independent of that tuning.",
+           "", f"Candidates: {c['candidates']}; unlabelled: {len(c['unlabelled_candidates'])}; judge verdicts: {c['judge_verdicts']}; true positives lost to 'uncertain': {c['judge_uncertain_true_positives_lost']}", "",
            "## Other metrics", ""]
     for k in ("discovery_and_attribution", "shadow_assets", "api_inventory", "third_party_discovery"):
         m = r[k]
         md.append(f"- **{k}**: precision {m['precision']}, recall {m['recall']} (tp {m['tp']}, fp {m['fp']}, fn {m['fn']})")
+    if r["shadow_assets"]["fp"]:
+        md.append("  - the shadow 'false positive' is labbank-rewards.example: an owned domain missing from the declared inventory is shadow by definition; "
+                  "the ground-truth list omitted it (labelling oversight, left uncorrected to avoid post-hoc tuning)")
     md.append(f"- **attribution Brier score**: {r['attribution_brier_score']}; decoys wrongly attributed: {r['decoys']['decoys_wrongly_attributed']}")
     md.append(f"- **environment classification (lab hosts)**: {r['environment_classification_lab']['accuracy']}; held-out hostnames: {r['environment_classification_heldout_hostnames']['accuracy']}")
     md.append(f"- **technology detection**: {r['technology_detection']['accuracy']}")
