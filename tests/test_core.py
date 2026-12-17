@@ -62,3 +62,14 @@ def test_judge_accepts_E_prefixed_citations():
 
 def test_judge_invalid_output_is_uncertain():
     assert validate("garbage", 3)["verdict"] == "uncertain"
+
+
+def test_plan_greedy_picks_largest_removal_and_is_monotone():
+    from trustsurface.analysis.plan import build_plan, total_points
+    mk = lambda a, p, r, cve: {"asset": a, "source": "cve", "product": p, "version": "1", "cve": cve, "risk": r, "status": "likely", "kev": False, "title": ""}
+    fs = [mk("a", "apache", 80, "C1"), mk("a", "apache", 60, "C2"), mk("b", "nginx", 10, "C3")]
+    plan = build_plan(fs)
+    assert plan["steps"][0]["asset"] == "a" and set(plan["steps"][0]["resolves"]) == {"C1", "C2"}
+    cum = [s["cumulative_removed"] for s in plan["steps"]]
+    assert cum == sorted(cum) and abs(cum[-1] - total_points(fs)) < 0.2
+    assert plan["steps"][-1]["residual_points"] < 0.2

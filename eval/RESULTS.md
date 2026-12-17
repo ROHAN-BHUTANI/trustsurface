@@ -22,5 +22,5 @@ Candidates: 27; unlabelled: 0; judge verdicts: {'applicable': 11, 'not_applicabl
 - **environment classification (lab hosts)**: 1.0; held-out hostnames: 0.917
 - **technology detection**: 1.0
 - **risk ranking**: top-3 overlap with reviewer 2/3; netbanking above uat: True
-- **continuous monitoring**: all planted changes detected in one cycle: True (1.99 s)
+- **continuous monitoring**: all planted changes detected in one cycle: True (1.14 s)
 - **evidence integrity**: {'reported_findings': 34, 'without_evidence': 0, 'dangling_evidence_refs': 0}

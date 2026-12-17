@@ -193,6 +193,21 @@ def vulnerabilities(status: str | None = None, source: str | None = None):
         return [{**ser(f), "band": band(f.risk)} for f in s.scalars(q.order_by(Finding.risk.desc()))]
 
 
+@app.get("/api/ledger")
+def ledger_status():
+    from .ledger import verify
+    with SessionLocal() as s:
+        return verify(s)
+
+
+@app.get("/api/plan")
+def plan():
+    from .analysis.plan import build_plan
+    with SessionLocal() as s:
+        sc = latest(s)
+        return build_plan([ser(f) for f in s.scalars(select(Finding).where(Finding.scan_id == sc.id))])
+
+
 @app.get("/api/thirdparties")
 def thirdparties():
     with SessionLocal() as s:

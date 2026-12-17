@@ -308,6 +308,8 @@ def run_scan(mode: str | None = None, scope_path=None, judge: Judge | None = Non
         top = sorted(live, key=lambda f: -f.risk)[:2]
         a.risk_explanation = (f"{risk.band(a.risk).upper()} {a.risk}: " + "; ".join(f"{f.cve} ({f.risk})" for f in top)) if top else "no reported findings"
 
+    from .ledger import seal
+    seal(s, scan.id)
     scan.status = "complete"
     scan.finished_at = utcnow()
     scan.summary = {"assets_owned": sum(a.owned for a in asset_rows.values()), "assets_candidates": len(asset_rows),

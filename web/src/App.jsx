@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import cytoscape from "cytoscape";
-import { get, post } from "./api.js";
+import { get, post, STATIC } from "./api.js";
 
-const TABS = ["Overview", "Assets", "APIs", "Infrastructure", "Vulnerabilities", "Third parties", "Shadow", "Changes", "Graph", "Evaluation"];
+const TABS = ["Overview", "Fix-first plan", "Assets", "APIs", "Infrastructure", "Vulnerabilities", "Third parties", "Shadow", "Changes", "Graph", "Evaluation"];
 
 const Badge = ({ v, children }) => <span className={`badge b-${v}`}>{children ?? v}</span>;
 const num = (x, d = 1) => (x === null || x === undefined ? "-" : Number(x).toFixed(d));
@@ -44,7 +44,7 @@ function EvidenceDrawer({ id, onClose }) {
     <Drawer title={`Evidence #${id}`} onClose={onClose}>
       {!e ? "Loading..." : e.error ? <div className="err">{e.error}</div> : (
         <>
-          <div className="kv"><div>Source</div><div>{e.source}</div><div>Kind</div><div>{e.kind}</div><div>Subject</div><div>{e.subject}</div><div>Observed</div><div>{e.observed_at}</div></div>
+          <div className="kv"><div>Source</div><div>{e.source}</div><div>Kind</div><div>{e.kind}</div><div>Subject</div><div>{e.subject}</div><div>Observed</div><div>{e.observed_at}</div><div>Ledger hash</div><div style={{ wordBreak: "break-all" }}>{e.hash ? e.hash.slice(0, 24) + "..." : "-"}</div><div>Previous</div><div style={{ wordBreak: "break-all" }}>{e.prev_hash ? e.prev_hash.slice(0, 24) + "..." : "(genesis)"}</div></div>
           <pre>{JSON.stringify(e.raw, null, 2)}</pre>
         </>
       )}
@@ -249,6 +249,29 @@ function Graph({ openAsset }) {
   );
 }
 
+
+function Plan({ plan, openAsset }) {
+  if (!plan) return null;
+  const top3 = plan.steps[2] || plan.steps[plan.steps.length - 1];
+  return (
+    <>
+      <div className="cards">
+        <div className="card"><h3>Total risk points today</h3><div className="big">{plan.total_points}</div><div className="muted">sum of asset risk, same formula as the scan</div></div>
+        <div className="card"><h3>After the top {top3 ? top3.rank : 0} fixes</h3><div className="big">{top3 ? `${top3.cumulative_pct}% removed` : "-"}</div><div className="muted">{top3 ? `${top3.residual_points} points remain` : ""}</div></div>
+      </div>
+      <div className="panel">
+        <h2>Do these first</h2>
+        <Table rows={plan.steps} onRow={(r) => openAsset(r.asset)} cols={[
+          { h: "#", f: (r) => r.rank }, { h: "Action", f: (r) => <b>{r.action}</b> },
+          { h: "Resolves", f: (r) => <span className="muted">{r.resolves.length} finding(s){r.kev ? `, ${r.kev} in KEV` : ""}: {r.resolves.slice(0, 3).join(", ")}{r.resolves.length > 3 ? "..." : ""}</span> },
+          { h: "Risk removed", f: (r) => r.risk_removed },
+          { h: "Cumulative", f: (r) => <div style={{ minWidth: 150 }}><div className="bar"><div style={{ width: `${r.cumulative_pct}%`, background: "var(--accent)" }} /></div>{r.cumulative_pct}%</div> }]} />
+        <p className="muted">Method: {plan.method}. Each action removes every reported finding for one component on one asset (or one configuration finding), then asset risk is recomputed with the same noisy-OR as the scan. It is a ranking aid, not a promise of the real-world effect.</p>
+      </div>
+    </>
+  );
+}
+
 function Evaluation() {
   const [m, setM] = useState(null);
   const [err, setErr] = useState(null);
@@ -291,9 +314,9 @@ export default function App() {
     setErr("");
     const load = async () => {
       try {
-        const [overview, assets, apis, infra, vulns, tps, shadow, changes, techs] = await Promise.all(
-          ["/overview", "/assets", "/apis", "/infrastructure", "/vulnerabilities", "/thirdparties", "/shadow", "/changes", "/technologies"].map(get));
-        setData({ overview, assets, apis, infra, vulns, tps, shadow, changes, techs });
+        const [overview, assets, apis, infra, vulns, tps, shadow, changes, techs, plan, ledger] = await Promise.all(
+          ["/overview", "/assets", "/apis", "/infrastructure", "/vulnerabilities", "/thirdparties", "/shadow", "/changes", "/technologies", "/plan", "/ledger"].map(get));
+        setData({ overview, assets, apis, infra, vulns, tps, shadow, changes, techs, plan, ledger });
       } catch (e) { setErr(String(e.message || e)); }
     };
     load();
@@ -321,12 +344,16 @@ export default function App() {
         <div className="top">
           <h1>{tab}</h1>
           <span className="muted">{msg}</span>
+          {!STATIC && <>
           <button className="btn primary" disabled={!!busy} onClick={() => act("Scan", "/scan")}>{busy === "Scan" ? "Scanning..." : "Run scan"}</button>
           <button className="btn" disabled={!!busy} onClick={() => act("Estate changed", "/lab/apply")}>Lab: simulate change</button>
-          <button className="btn" disabled={!!busy} onClick={() => act("Estate reset", "/lab/reset")}>Lab: reset</button>
+          <button className="btn" disabled={!!busy} onClick={() => act("Estate reset", "/lab/reset")}>Lab: reset</button></>}
         </div>
+        {STATIC && <div className="panel"><b>Recorded demo.</b> This page is a frozen snapshot of a real run on the fictional lab estate: baseline scan, then a simulated change and rescan. Clone the repo to run scans yourself.</div>}
         {err && <div className="panel err">{err}. Run a scan first (button above) if the database is empty.</div>}
         {tab === "Overview" && <Overview data={d.overview} openAsset={openAsset} openEv={openEv} />}
+        {tab === "Overview" && d.ledger && <div className="panel"><b>Evidence ledger: </b>{d.ledger.entries} entries, hash chain {d.ledger.ok ? <Badge v="low">verified</Badge> : <Badge v="critical">BROKEN at #{d.ledger.first_bad_id}</Badge>} <span className="muted">head {d.ledger.head.slice(0, 16)}... Every finding links to a sealed observation; edit any row and every later hash fails.</span></div>}
+        {tab === "Fix-first plan" && <Plan plan={d.plan} openAsset={openAsset} />}
         {tab === "Assets" && <Assets rows={d.assets} openAsset={openAsset} />}
         {tab === "APIs" && <div className="panel"><Table rows={d.apis} empty="No APIs discovered." cols={[
           { h: "Asset", f: (r) => r.asset }, { h: "Type", f: (r) => r.kind.toUpperCase() }, { h: "Version", f: (r) => r.version || "-" }, { h: "Authentication", f: (r) => r.auth },

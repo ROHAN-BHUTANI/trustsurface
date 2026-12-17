@@ -1,6 +1,6 @@
 {
- "baseline_scan_id": 14,
- "baseline_scan_seconds": 4.42,
+ "baseline_scan_id": 1,
+ "baseline_scan_seconds": 1.91,
  "discovery_and_attribution": {
   "tp": 11,
   "fp": 0,
@@ -166,7 +166,7 @@
   },
   "all_detected": true,
   "scans_needed": 1,
-  "seconds_to_detect": 1.99,
+  "seconds_to_detect": 1.14,
   "changes_total": 7,
   "changes": [
    "new_asset: promo.lab-bank.example",

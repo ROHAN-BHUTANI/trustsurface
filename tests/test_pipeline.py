@@ -62,3 +62,19 @@ def test_monitoring_detects_planted_change(lab):
         assert any(k == "version_change" for k, _ in kinds)
     finally:
         mutate.reset()
+
+
+def test_ledger_chain_detects_tampering(lab):
+    from trustsurface.ledger import verify
+    from trustsurface.models import SessionLocal
+    mutate.reset()
+    _scan()
+    with SessionLocal() as s:
+        assert verify(s)["ok"]
+        e = s.scalars(select(models.Evidence).order_by(models.Evidence.id.desc())).first()
+        original = dict(e.raw)
+        e.raw = {**original, "tampered": True}
+        s.flush()
+        bad = verify(s)
+        assert not bad["ok"] and bad["first_bad_id"] == e.id
+        s.rollback()
