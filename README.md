@@ -2,6 +2,8 @@
 
 Evidence-first attack surface intelligence with dependency blast-radius risk ranking (AUreka, problem statement P4).
 
+**Try it in 30 seconds, no install:** https://rohan-bhutani.github.io/trustsurface/ (recorded run on a fictional lab estate; read-only).
+
 **Principle: no evidence, no finding.** Every asset, technology, API, CVE and third party links to stored evidence rows, and
 the AI judge may only reason over numbered evidence and must cite it.
 
@@ -13,7 +15,9 @@ the AI judge may only reason over numbered evidence and must cite it.
 5. Third-party discovery with risk signals and attack paths third party -> asset -> business service.
 6. Risk = exposure x exploitability x severity x blast radius x confidence, with a written explanation.
 7. Change monitoring (snapshot diff, webhook via `TRUSTSURFACE_WEBHOOK`).
-8. React dashboard with graph and evidence drawers.
+8. Fix-first plan: the smallest set of remediations that removes the most risk points, with the cumulative effect (greedy, effort not modelled).
+9. Tamper-evident evidence ledger: SHA-256 hash chain over every observation; the dashboard verifies it and a test proves an edited row is caught. A chain is not a signature or timestamp authority.
+10. React dashboard with graph and evidence drawers.
 
 ## Run (Windows PowerShell, Python 3.12, Node 20+)
 ```
@@ -26,7 +30,9 @@ cd web; npm install; npm run build; cd ..
 ```
 Then use **Run scan**, **Lab: simulate change**, **Run scan** to watch change detection.
 
-Tests: `python -m pytest -q tests`. Evaluation (needs the lab server): `python eval/run_eval.py` -> `eval/RESULTS.md`.
+Static demo rebuild: `python scripts/export_static.py` then `cd web; $env:VITE_STATIC='true'; npm run build:demo` (output in `docs/`).
+
+Tests (17): `python -m pytest -q tests`. Evaluation (needs the lab server): `python eval/run_eval.py` -> `eval/RESULTS.md`.
 
 ## Honest limits
 - The estate is a synthetic, fictional lab (`.example` domains). Metrics measure the pipeline against planted truth, not field accuracy. No real organisation was scanned.
