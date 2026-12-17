@@ -315,7 +315,7 @@ export default function App() {
     <div className="app">
       <aside className="side">
         <div className="brand">Trust<span>Surface</span></div>
-        <div className="nav">{TABS.map((t) => <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{t}</button>)}</div>
+        <div className="nav">{TABS.map((t) => <button key={t} className={tab === t ? "on" : ""} onClick={() => { setTab(t); setDrawer(null); }}>{t}</button>)}</div>
       </aside>
       <main className="main">
         <div className="top">
