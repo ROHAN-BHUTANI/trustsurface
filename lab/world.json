@@ -1,0 +1,443 @@
+{
+ "org": {
+  "name": "Lab Bank Ltd",
+  "domains": [
+   "lab-bank.example",
+   "labbank-old.example"
+  ],
+  "asns": [
+   "AS64500"
+  ],
+  "keywords": [
+   "lab-bank",
+   "labbank",
+   "lab bank"
+  ],
+  "ip_orgs": [
+   "Lab Bank Ltd"
+  ]
+ },
+ "ct": {
+  "certs": [
+   {
+    "cn": "www.lab-bank.example",
+    "san": [
+     "www.lab-bank.example",
+     "netbanking.lab-bank.example",
+     "api.lab-bank.example",
+     "lab-bank.example"
+    ],
+    "issuer": "Lab CA R3",
+    "org": "Lab Bank Ltd",
+    "not_before": "2026-06-01",
+    "not_after": "2027-06-01"
+   },
+   {
+    "cn": "uat.lab-bank.example",
+    "san": [
+     "uat.lab-bank.example",
+     "dev-portal.lab-bank.example"
+    ],
+    "issuer": "Lab CA R3",
+    "org": "Lab Bank Ltd",
+    "not_before": "2026-02-14",
+    "not_after": "2027-02-14"
+   },
+   {
+    "cn": "legacy-soap.lab-bank.example",
+    "san": [
+     "legacy-soap.lab-bank.example",
+     "old-cards.lab-bank.example"
+    ],
+    "issuer": "Lab CA R3",
+    "org": "Lab Bank Ltd",
+    "not_before": "2025-12-30",
+    "not_after": "2026-12-30"
+   },
+   {
+    "cn": "support.lab-bank.example",
+    "san": [
+     "support.lab-bank.example"
+    ],
+    "issuer": "Lab CA R3",
+    "org": "Lab Bank Ltd",
+    "not_before": "2026-09-01",
+    "not_after": "2027-09-01"
+   }
+  ],
+  "keyword_extra": [
+   {
+    "cn": "lab-bank-login.example",
+    "san": [
+     "lab-bank-login.example",
+     "www.lab-bank-login.example"
+    ],
+    "issuer": "Free CA",
+    "org": "",
+    "not_before": "2026-12-10",
+    "not_after": "2027-03-10"
+   },
+   {
+    "cn": "labbank-promo.example",
+    "san": [
+     "labbank-promo.example",
+     "offers.labbank-promo.example"
+    ],
+    "issuer": "Free CA",
+    "org": "Promo Holdings Pvt Ltd",
+    "not_before": "2026-08-01",
+    "not_after": "2027-08-01"
+   }
+  ]
+ },
+ "dns": {
+  "www.lab-bank.example": {
+   "A": [
+    "198.51.100.10"
+   ]
+  },
+  "netbanking.lab-bank.example": {
+   "A": [
+    "198.51.100.20"
+   ]
+  },
+  "api.lab-bank.example": {
+   "A": [
+    "198.51.100.30"
+   ]
+  },
+  "uat.lab-bank.example": {
+   "A": [
+    "198.51.100.41"
+   ]
+  },
+  "dev-portal.lab-bank.example": {
+   "A": [
+    "198.51.100.42"
+   ]
+  },
+  "legacy-soap.lab-bank.example": {
+   "A": [
+    "198.51.100.50"
+   ]
+  },
+  "old-cards.lab-bank.example": {
+   "A": [
+    "198.51.100.60"
+   ]
+  },
+  "support.lab-bank.example": {
+   "CNAME": [
+    "labbank.zendesk.com."
+   ]
+  },
+  "lab-bank.example": {
+   "A": [
+    "198.51.100.10"
+   ],
+   "MX": [
+    "10 mx1.mailhost-lab.example."
+   ],
+   "NS": [
+    "ns1.lab-bank.example.",
+    "ns2.lab-bank.example."
+   ],
+   "TXT": [
+    "v=spf1 include:_spf.mailhost-lab.example ~all"
+   ]
+  },
+  "lab-bank-login.example": {
+   "A": [
+    "203.0.113.77"
+   ]
+  },
+  "labbank-promo.example": {
+   "A": [
+    "203.0.113.88"
+   ]
+  },
+  "offers.labbank-promo.example": {
+   "A": [
+    "203.0.113.88"
+   ]
+  },
+  "labbank-old.example": {
+   "A": [
+    "198.51.100.10"
+   ]
+  },
+  "oldportal.lab-bank.example": {}
+ },
+ "rdap_domain": {
+  "lab-bank.example": {
+   "registrant": "Lab Bank Ltd",
+   "created": "2009-03-02",
+   "registrar": "Lab Registrar",
+   "nameservers": [
+    "ns1.lab-bank.example"
+   ]
+  },
+  "labbank-old.example": {
+   "registrant": "Lab Bank Ltd",
+   "created": "2012-05-20",
+   "registrar": "Lab Registrar",
+   "nameservers": [
+    "ns1.lab-bank.example"
+   ]
+  },
+  "lab-bank-login.example": {
+   "registrant": "REDACTED FOR PRIVACY",
+   "created": "2026-12-10",
+   "registrar": "Cheap Registrar",
+   "nameservers": [
+    "ns.shady-dns.example"
+   ]
+  },
+  "labbank-promo.example": {
+   "registrant": "Promo Holdings Pvt Ltd",
+   "created": "2026-08-01",
+   "registrar": "Cheap Registrar",
+   "nameservers": [
+    "ns.promo-dns.example"
+   ]
+  },
+  "polyfills-lab.example": {
+   "registrant": "REDACTED FOR PRIVACY",
+   "created": "2026-12-02",
+   "registrar": "Cheap Registrar",
+   "nameservers": [
+    "ns.shady-dns.example"
+   ]
+  }
+ },
+ "rdap_ip": {
+  "198.51.100.0/24": {
+   "org": "Lab Bank Ltd",
+   "asn": "AS64500",
+   "country": "IN"
+  },
+  "203.0.113.0/24": {
+   "org": "Anonymous Hosting Ltd",
+   "asn": "AS64511",
+   "country": "ZZ"
+  }
+ },
+ "wayback": [
+  "oldportal.lab-bank.example",
+  "www.lab-bank.example",
+  "netbanking.lab-bank.example",
+  "labbank-old.example"
+ ],
+ "vhosts": [
+  {
+   "host": "www.lab-bank.example",
+   "ip": "198.51.100.10",
+   "asn": "AS64500",
+   "server": "nginx/1.18.0 (Ubuntu)",
+   "headers": {},
+   "tls": {
+    "version": "TLSv1.3",
+    "alpn": [
+     "h2",
+     "http/1.1"
+    ],
+    "issuer": "Lab CA R3",
+    "not_after": "2027-06-01"
+   },
+   "ports": [
+    443
+   ],
+   "routes": {
+    "/": {
+     "status": 200,
+     "content_type": "text/html",
+     "body": "<!doctype html><html><head><title>Lab Bank | Personal Banking</title>\n<script src=\"https://code.jquery.com/jquery-1.12.4.min.js\"></script>\n<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-LAB1234\"></script>\n<link href=\"https://fonts.googleapis.com/css?family=Roboto\" rel=\"stylesheet\">\n<script src=\"https://cdn.polyfills-lab.example/polyfill.min.js\"></script>\n</head><body>\n<h1>Lab Bank | Personal Banking</h1>\n<a href=\"https://netbanking.lab-bank.example/login\">Net Banking</a>\n<a href=\"https://support.lab-bank.example/\">Support</a>\n<p>Welcome to Lab Bank.</p>\n</body></html>"
+    }
+   }
+  },
+  {
+   "host": "netbanking.lab-bank.example",
+   "ip": "198.51.100.20",
+   "asn": "AS64500",
+   "server": "Apache/2.4.49 (Unix)",
+   "headers": {},
+   "tls": {
+    "version": "TLSv1.2",
+    "alpn": [
+     "http/1.1"
+    ],
+    "issuer": "Lab CA R3",
+    "not_after": "2027-02-14"
+   },
+   "ports": [
+    443
+   ],
+   "routes": {
+    "/": {
+     "status": 200,
+     "content_type": "text/html",
+     "body": "<!doctype html><html><head><title>Lab Bank Net Banking Login</title>\n<script src=\"https://checkout.razorpay.com/v1/checkout.js\"></script>\n<script src=\"https://cdn.polyfills-lab.example/polyfill.min.js\"></script>\n</head><body>\n<h1>Lab Bank Net Banking Login</h1>\n\n<form action=\"/login\" method=\"post\"><input name=\"user\"><input name=\"pw\" type=\"password\"></form>\n</body></html>"
+    }
+   }
+  },
+  {
+   "host": "api.lab-bank.example",
+   "ip": "198.51.100.30",
+   "asn": "AS64500",
+   "server": "nginx/1.24.0",
+   "headers": {},
+   "tls": {
+    "version": "TLSv1.3",
+    "alpn": [
+     "h2",
+     "http/1.1"
+    ],
+    "issuer": "Lab CA R3",
+    "not_after": "2027-06-01"
+   },
+   "ports": [
+    443
+   ],
+   "routes": {
+    "/": {
+     "status": 200,
+     "content_type": "application/json",
+     "body": "{\"service\":\"payments-api\",\"status\":\"ok\"}"
+    },
+    "/openapi.json": {
+     "status": 200,
+     "content_type": "application/json",
+     "body": "{\"openapi\": \"3.0.3\", \"info\": {\"title\": \"Lab Bank Payments API\", \"version\": \"2.1.0\"}, \"servers\": [{\"url\": \"https://api.lab-bank.example/v2\"}], \"components\": {\"securitySchemes\": {\"bearerAuth\": {\"type\": \"http\", \"scheme\": \"bearer\"}}}, \"security\": [{\"bearerAuth\": []}], \"paths\": {\"/accounts\": {\"get\": {\"summary\": \"List accounts\"}}, \"/payments\": {\"post\": {\"summary\": \"Create payment\"}}}}"
+    },
+    "/docs": {
+     "status": 200,
+     "content_type": "text/html",
+     "body": "<!doctype html><html><head><title>Lab Bank Payments API Docs</title>\n\n</head><body>\n<h1>Lab Bank Payments API Docs</h1>\n\n<div id='swagger-ui'></div>\n</body></html>"
+    }
+   }
+  },
+  {
+   "host": "uat.lab-bank.example",
+   "ip": "198.51.100.41",
+   "asn": "AS64500",
+   "server": "Apache/2.4.49 (Unix)",
+   "headers": {
+    "X-Environment": "uat"
+   },
+   "tls": {
+    "version": "TLSv1.2",
+    "alpn": [
+     "http/1.1"
+    ],
+    "issuer": "Lab CA R3",
+    "not_after": "2027-02-14"
+   },
+   "ports": [
+    443
+   ],
+   "routes": {
+    "/": {
+     "status": 200,
+     "content_type": "text/html",
+     "body": "<!doctype html><html><head><title>Lab Bank Net Banking - UAT</title>\n<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-LAB1234\"></script>\n</head><body>\n<h1>Lab Bank Net Banking - UAT</h1>\n\n<p>UAT build 4.2 - not for production use</p>\n</body></html>"
+    }
+   }
+  },
+  {
+   "host": "dev-portal.lab-bank.example",
+   "ip": "198.51.100.42",
+   "asn": "AS64500",
+   "server": "nginx/1.24.0",
+   "headers": {
+    "X-Powered-By": "Express"
+   },
+   "tls": {
+    "version": "TLSv1.3",
+    "alpn": [
+     "h2",
+     "http/1.1"
+    ],
+    "issuer": "Lab CA R3",
+    "not_after": "2027-06-01"
+   },
+   "ports": [
+    443
+   ],
+   "routes": {
+    "/": {
+     "status": 200,
+     "content_type": "text/html",
+     "body": "<!doctype html><html><head><title>Lab Bank Developer Portal (DEV)</title>\n\n</head><body>\n<h1>Lab Bank Developer Portal (DEV)</h1>\n\n<p>Internal developer portal - dev build</p>\n</body></html>"
+    },
+    "/graphql": {
+     "status": 200,
+     "content_type": "application/json",
+     "body": "{\"data\":{\"__typename\":\"Query\"}}"
+    },
+    "/package.json": {
+     "status": 200,
+     "content_type": "application/json",
+     "body": "{\"name\": \"devportal\", \"version\": \"0.9.3\", \"dependencies\": {\"express\": \"4.16.0\", \"lodash\": \"4.17.15\", \"minimist\": \"1.2.0\"}}"
+    }
+   }
+  },
+  {
+   "host": "legacy-soap.lab-bank.example",
+   "ip": "198.51.100.50",
+   "asn": "AS64500",
+   "server": "",
+   "headers": {},
+   "tls": {
+    "version": "TLSv1.0",
+    "alpn": [
+     "http/1.1"
+    ],
+    "issuer": "Lab CA R3",
+    "not_after": "2026-12-30"
+   },
+   "ports": [
+    443
+   ],
+   "routes": {
+    "/": {
+     "status": 404,
+     "content_type": "text/html",
+     "body": "<!doctype html><html><head><title>HTTP Status 404 - Not Found</title></head><body><h1>HTTP Status 404 - Not Found</h1><hr/><h3>Apache Tomcat/9.0.30</h3></body></html>"
+    },
+    "/services/AccountService?wsdl": {
+     "status": 200,
+     "content_type": "text/xml",
+     "body": "<?xml version=\"1.0\"?><wsdl:definitions xmlns:wsdl=\"http://schemas.xmlsoap.org/wsdl/\" name=\"AccountService\" targetNamespace=\"urn:labbank:accounts\"><wsdl:portType name=\"AccountPort\"/></wsdl:definitions>"
+    }
+   }
+  },
+  {
+   "host": "old-cards.lab-bank.example",
+   "ip": "198.51.100.60",
+   "asn": "AS64500",
+   "server": "nginx/1.14.0 (Ubuntu)",
+   "headers": {
+    "X-Powered-By": "PHP/7.2.10"
+   },
+   "tls": {
+    "version": "TLSv1.2",
+    "alpn": [
+     "http/1.1"
+    ],
+    "issuer": "Lab CA R3",
+    "not_after": "2027-02-14"
+   },
+   "ports": [
+    443
+   ],
+   "routes": {
+    "/": {
+     "status": 200,
+     "content_type": "text/html",
+     "body": "<!doctype html><html><head><title>Lab Bank Legacy Cards Portal</title>\n<script src=\"https://code.jquery.com/jquery-1.12.4.min.js\"></script>\n</head><body>\n<h1>Lab Bank Legacy Cards Portal</h1>\n\n<p>Card services</p>\n</body></html>"
+    }
+   }
+  }
+ ],
+ "as_of": "2026-12-17"
+}

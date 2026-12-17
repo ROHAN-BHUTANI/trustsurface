@@ -1,0 +1,15 @@
+{
+ "fetched_at": "2026-12-17T07:32:17.464632+00:00",
+ "sources": [
+  "CISA KEV",
+  "NVD 2.0",
+  "FIRST EPSS",
+  "OSV"
+ ],
+ "counts": {
+  "kev": 1850,
+  "cves": 19,
+  "epss": 28,
+  "osv_queries": 3
+ }
+}

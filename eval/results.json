@@ -1,0 +1,181 @@
+{
+ "baseline_scan_id": 14,
+ "baseline_scan_seconds": 4.42,
+ "discovery_and_attribution": {
+  "tp": 11,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "missed": [],
+  "false_attribution": []
+ },
+ "decoys": {
+  "decoys_surfaced_as_candidates": 4,
+  "decoys_total": 4,
+  "decoys_wrongly_attributed": []
+ },
+ "attribution_brier_score": 0.0019,
+ "shadow_assets": {
+  "tp": 4,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0
+ },
+ "environment_classification_lab": {
+  "correct": 7,
+  "total": 7,
+  "accuracy": 1.0,
+  "wrong": {}
+ },
+ "environment_classification_heldout_hostnames": {
+  "n": 1500,
+  "accuracy": 0.917,
+  "production_hosts_misflagged_nonprod": 124,
+  "production_hosts": 575,
+  "note": "synthetic grammar; function words and organisations unseen in training; environment tokens seen in training"
+ },
+ "api_inventory": {
+  "tp": 3,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0
+ },
+ "technology_detection": {
+  "correct": 10,
+  "total": 10,
+  "accuracy": 1.0,
+  "missed": []
+ },
+ "cve_mapping": {
+  "candidates": 27,
+  "unlabelled_candidates": [],
+  "A_rules_only_version_match": {
+   "tp": 11,
+   "fp": 16,
+   "fn": 0,
+   "precision": 0.407,
+   "recall": 1.0,
+   "f1": 0.579,
+   "false_positive_rate": 1.0
+  },
+  "B_plus_prerequisite_rules": {
+   "tp": 11,
+   "fp": 11,
+   "fn": 0,
+   "precision": 0.5,
+   "recall": 1.0,
+   "f1": 0.667,
+   "false_positive_rate": 0.688
+  },
+  "C_plus_ai_judge": {
+   "tp": 11,
+   "fp": 2,
+   "fn": 0,
+   "precision": 0.846,
+   "recall": 1.0,
+   "f1": 0.917,
+   "false_positive_rate": 0.125
+  },
+  "judge_uncertain_true_positives_lost": [],
+  "judge_verdicts": {
+   "applicable": 11,
+   "not_applicable": 7,
+   "uncertain": 4
+  },
+  "judge_downgraded_for_missing_evidence": 0
+ },
+ "dependency_vulns": {
+  "dev-portal.lab-bank.example": {
+   "lodash": 5,
+   "minimist": 2
+  }
+ },
+ "third_party_discovery": {
+  "tp": 6,
+  "fp": 1,
+  "fn": 0,
+  "precision": 0.857,
+  "recall": 1.0,
+  "f1": 0.923,
+  "missed": [],
+  "extra": [
+   "Mailhost (lab)"
+  ]
+ },
+ "risky_third_party_ranked_first": {
+  "top": "cdn.polyfills-lab.example",
+  "expected": "cdn.polyfills-lab.example",
+  "ok": true
+ },
+ "risk_ranking": {
+  "ranking": [
+   "old-cards.lab-bank.example",
+   "netbanking.lab-bank.example",
+   "legacy-soap.lab-bank.example",
+   "www.lab-bank.example",
+   "uat.lab-bank.example",
+   "dev-portal.lab-bank.example",
+   "api.lab-bank.example",
+   "oldportal.lab-bank.example",
+   "support.lab-bank.example"
+  ],
+  "top3_overlap_with_reviewer": 2,
+  "top3_expected": [
+   "netbanking.lab-bank.example",
+   "old-cards.lab-bank.example",
+   "uat.lab-bank.example"
+  ],
+  "monotonicity_netbanking_above_uat": true,
+  "note": "the reviewer top-3 is the designer's subjective judgement; the monotonicity pair is an objective property (same CVEs, higher business criticality)"
+ },
+ "evidence_integrity": {
+  "reported_findings": 34,
+  "without_evidence": 0,
+  "dangling_evidence_refs": 0
+ },
+ "feeds": {
+  "fetched_at": "2026-12-17T07:32:17.464632+00:00",
+  "sources": [
+   "CISA KEV",
+   "NVD 2.0",
+   "FIRST EPSS",
+   "OSV"
+  ],
+  "counts": {
+   "kev": 1850,
+   "cves": 19,
+   "epss": 28,
+   "osv_queries": 3
+  }
+ },
+ "judge": {
+  "provider": "replay"
+ },
+ "continuous_monitoring": {
+  "planted_changes_detected": {
+   "new_asset": true,
+   "version_change": true,
+   "vulnerability_resolved": true,
+   "new_third_party": true
+  },
+  "all_detected": true,
+  "scans_needed": 1,
+  "seconds_to_detect": 1.99,
+  "changes_total": 7,
+  "changes": [
+   "new_asset: promo.lab-bank.example",
+   "version_change: netbanking.lab-bank.example: apache_httpd",
+   "new_technology: promo.lab-bank.example: nginx 1.22.0",
+   "new_third_party: cdn.newtracker-lab.example",
+   "new_third_party: Hotjar",
+   "vulnerability_resolved: netbanking.lab-bank.example: CVE-2021-41773",
+   "vulnerability_resolved: netbanking.lab-bank.example: CVE-2021-42013"
+  ]
+ }
+}

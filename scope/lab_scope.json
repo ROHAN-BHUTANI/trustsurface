@@ -1,0 +1,18 @@
+{
+ "org": "Lab Bank Ltd",
+ "mode": "lab",
+ "domains": [
+  "lab-bank.example",
+  "labbank-old.example"
+ ],
+ "allow_probe": true,
+ "declared_inventory": [
+  "www.lab-bank.example",
+  "netbanking.lab-bank.example",
+  "api.lab-bank.example",
+  "support.lab-bank.example"
+ ],
+ "issued": "2026-12-17",
+ "note": "Lab scope: fictional estate on localhost. Probing allowed because every target is owned by the tester.",
+ "signature": "4a43bbbce7f17ef700284eff6388aa5b7abe2a6c8b14afb623a331233abe23b4"
+}

@@ -1,0 +1,35 @@
+{
+ "Retail Net Banking": {
+  "criticality": 1.0,
+  "hosts": [
+   "netbanking.lab-bank.example",
+   "api.lab-bank.example"
+  ]
+ },
+ "Cards Services": {
+  "criticality": 0.8,
+  "hosts": [
+   "old-cards.lab-bank.example",
+   "legacy-soap.lab-bank.example"
+  ]
+ },
+ "Public Website": {
+  "criticality": 0.4,
+  "hosts": [
+   "www.lab-bank.example"
+  ]
+ },
+ "Customer Support": {
+  "criticality": 0.3,
+  "hosts": [
+   "support.lab-bank.example"
+  ]
+ },
+ "Engineering Sandbox": {
+  "criticality": 0.15,
+  "hosts": [
+   "uat.lab-bank.example",
+   "dev-portal.lab-bank.example"
+  ]
+ }
+}

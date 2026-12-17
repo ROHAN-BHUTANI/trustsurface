@@ -1,0 +1,64 @@
+"""Unit tests: scope gate, leakage guard, version ranges, judge contract."""
+import re
+from pathlib import Path
+
+import pytest
+
+from trustsurface.ai.judge import validate
+from trustsurface.analysis.cvemap import in_range
+from trustsurface.scope import ScopeGate, ScopeViolation, sign_scope, verify_scope
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_scope_signature_detects_tampering():
+    s = sign_scope({"org": "x", "domains": ["a.example"]})
+    assert verify_scope(s)
+    s["domains"].append("evil.example")
+    assert not verify_scope(s)
+
+
+def test_scope_gate_refuses_and_logs():
+    g = ScopeGate(org="x", domains=["a.example"])
+    assert g.host_allowed("www.a.example") and not g.host_allowed("a.example.evil.com")
+    with pytest.raises(ScopeViolation):
+        g.require("b.example")
+    assert g.refusals and g.refusals[0]["host"] == "b.example"
+    with pytest.raises(ScopeViolation):
+        g.require_probe("www.a.example", "openapi")  # probing off by default
+
+
+def test_no_ground_truth_in_product_code():
+    offenders = [str(p) for p in (ROOT / "trustsurface").rglob("*.py") if re.search(r"ground_truth", p.read_text(encoding="utf-8"))]
+    assert offenders == []
+
+
+@pytest.mark.parametrize("ver,rng,expected", [
+    ("2.4.49", {"start_incl": "2.4.49", "end_incl": "2.4.49"}, True),
+    ("2.4.51", {"start_incl": "2.4.49", "end_excl": "2.4.51"}, False),
+    ("1.18.0", {"end_excl": "1.21.0"}, True),
+    ("1.18.0", {"start_incl": "r22", "end_incl": "r32"}, False),   # nginx Plus scheme is skipped
+    ("1.12.4", {"end_excl": "3.5.0"}, True),
+    ("1.12.4", {}, False),
+])
+def test_in_range(ver, rng, expected):
+    assert in_range(ver, rng) is expected
+
+
+def test_judge_downgrades_uncited_verdict():
+    out = validate({"verdict": "applicable", "confidence": 0.9, "cited_evidence": []}, 3)
+    assert out["verdict"] == "uncertain" and out["downgraded"]
+
+
+def test_judge_rejects_citations_not_in_prompt():
+    out = validate({"verdict": "applicable", "confidence": 0.9, "cited_evidence": [9]}, 3)
+    assert out["verdict"] == "uncertain"
+
+
+def test_judge_accepts_E_prefixed_citations():
+    out = validate({"verdict": "not_applicable", "confidence": 0.8, "cited_evidence": ["E1", "e2"]}, 3)
+    assert out["verdict"] == "not_applicable" and out["cited"] == [1, 2]
+
+
+def test_judge_invalid_output_is_uncertain():
+    assert validate("garbage", 3)["verdict"] == "uncertain"

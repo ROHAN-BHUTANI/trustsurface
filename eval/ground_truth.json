@@ -1,0 +1,124 @@
+{
+ "note": "Planted ground truth for evaluation only. The platform must never read this file.",
+ "org_hosts": [
+  "api.lab-bank.example",
+  "dev-portal.lab-bank.example",
+  "lab-bank.example",
+  "legacy-soap.lab-bank.example",
+  "netbanking.lab-bank.example",
+  "old-cards.lab-bank.example",
+  "oldportal.lab-bank.example",
+  "support.lab-bank.example",
+  "uat.lab-bank.example",
+  "www.lab-bank.example"
+ ],
+ "decoys": [
+  "lab-bank-login.example",
+  "labbank-promo.example",
+  "offers.labbank-promo.example",
+  "www.lab-bank-login.example"
+ ],
+ "attributed_extra_domains": [
+  "labbank-old.example"
+ ],
+ "shadow": [
+  "uat.lab-bank.example",
+  "dev-portal.lab-bank.example",
+  "legacy-soap.lab-bank.example",
+  "old-cards.lab-bank.example"
+ ],
+ "env": {
+  "www.lab-bank.example": "production",
+  "netbanking.lab-bank.example": "production",
+  "api.lab-bank.example": "production",
+  "uat.lab-bank.example": "uat",
+  "dev-portal.lab-bank.example": "development",
+  "legacy-soap.lab-bank.example": "production",
+  "old-cards.lab-bank.example": "production"
+ },
+ "apis": {
+  "api.lab-bank.example": "rest",
+  "legacy-soap.lab-bank.example": "soap",
+  "dev-portal.lab-bank.example": "graphql"
+ },
+ "tech": {
+  "www.lab-bank.example": {
+   "nginx": "1.18.0",
+   "jquery": "1.12.4"
+  },
+  "netbanking.lab-bank.example": {
+   "apache_httpd": "2.4.49"
+  },
+  "api.lab-bank.example": {
+   "nginx": "1.24.0"
+  },
+  "uat.lab-bank.example": {
+   "apache_httpd": "2.4.49"
+  },
+  "dev-portal.lab-bank.example": {
+   "express": null
+  },
+  "legacy-soap.lab-bank.example": {
+   "tomcat": "9.0.30"
+  },
+  "old-cards.lab-bank.example": {
+   "nginx": "1.14.0",
+   "php": "7.2.10",
+   "jquery": "1.12.4"
+  }
+ },
+ "third_parties": [
+  "Google Tag Manager",
+  "jQuery CDN",
+  "Google Fonts",
+  "Razorpay",
+  "Zendesk",
+  "cdn.polyfills-lab.example"
+ ],
+ "risky_third_party": "cdn.polyfills-lab.example",
+ "cve_labels": {
+  "netbanking.lab-bank.example|CVE-2021-41773": true,
+  "netbanking.lab-bank.example|CVE-2021-42013": true,
+  "netbanking.lab-bank.example|CVE-2021-44790": false,
+  "uat.lab-bank.example|CVE-2021-41773": true,
+  "uat.lab-bank.example|CVE-2021-42013": true,
+  "uat.lab-bank.example|CVE-2021-44790": false,
+  "www.lab-bank.example|CVE-2021-23017": false,
+  "www.lab-bank.example|CVE-2022-41741": false,
+  "www.lab-bank.example|CVE-2022-41742": false,
+  "www.lab-bank.example|CVE-2019-11358": true,
+  "www.lab-bank.example|CVE-2020-11022": true,
+  "www.lab-bank.example|CVE-2020-11023": true,
+  "old-cards.lab-bank.example|CVE-2021-23017": false,
+  "old-cards.lab-bank.example|CVE-2022-41741": false,
+  "old-cards.lab-bank.example|CVE-2022-41742": false,
+  "old-cards.lab-bank.example|CVE-2018-16845": false,
+  "old-cards.lab-bank.example|CVE-2019-9511": false,
+  "old-cards.lab-bank.example|CVE-2019-9513": false,
+  "old-cards.lab-bank.example|CVE-2019-9516": false,
+  "old-cards.lab-bank.example|CVE-2018-16843": false,
+  "old-cards.lab-bank.example|CVE-2018-16844": false,
+  "old-cards.lab-bank.example|CVE-2019-11043": true,
+  "old-cards.lab-bank.example|CVE-2019-11358": true,
+  "old-cards.lab-bank.example|CVE-2020-11022": true,
+  "old-cards.lab-bank.example|CVE-2020-11023": true,
+  "legacy-soap.lab-bank.example|CVE-2020-1938": false,
+  "legacy-soap.lab-bank.example|CVE-2020-9484": false
+ },
+ "risk_top3_set": [
+  "netbanking.lab-bank.example",
+  "old-cards.lab-bank.example",
+  "uat.lab-bank.example"
+ ],
+ "dependency_vulns_expected": {
+  "dev-portal.lab-bank.example": [
+   "lodash",
+   "minimist"
+  ]
+ },
+ "changes_for_monitoring_test": [
+  "new_asset",
+  "version_change",
+  "new_third_party"
+ ]
+}
